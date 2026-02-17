@@ -9,24 +9,24 @@ let pool;
 
 async function createPool() {
   pool = mysql.createPool({
-    host: process.env.MYSQL_HOST,
-    user: process.env.MYSQL_USER,
-    password: process.env.MYSQL_PASSWORD,
-    database: process.env.MYSQL_DATABASE, // DB que YA creó Railway
-    port: Number(process.env.MYSQL_PORT),
+    host: process.env.MYSQLHOST,          
+    user: process.env.MYSQLUSER,          
+    password: process.env.MYSQLPASSWORD,  
+    port: Number(process.env.MYSQLPORT),  
+    
+    database: process.env.MYSQL_DATABASE || process.env.MYSQLDATABASE, 
+
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
   });
 
-  // Prueba de conexión
   const conn = await pool.getConnection();
   conn.release();
   console.log('Conectado a MySQL correctamente');
 }
 
 async function ensureDB() {
-  // SOLO crear la tabla, NO la base de datos
   const createTableQuery = `
     CREATE TABLE IF NOT EXISTS mensajes (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -76,7 +76,7 @@ app.get('/mensajes', async (req, res) => {
       'SELECT * FROM mensajes ORDER BY fecha DESC'
     );
 
-    let html = '<h1>📬 Mensajes recibidos</h1><a href="/">Volver</a><hr>';
+    let html = '<h1>Mensajes recibidos</h1><a href="/">Volver</a><hr>';
     results.forEach(m => {
       html += `<p><b>${m.nombre}</b>: ${m.mensaje}<br><small>${m.fecha}</small></p><hr>`;
     });
